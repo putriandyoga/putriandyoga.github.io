@@ -98,6 +98,10 @@ const CONFIG = {
   /* --- Music: use YOUR OWN licensed/royalty-free audio file. --- */
   audio: { src: "music/best-part.mp3" },
 
+  /* --- WhatsApp number shown on the "access blocked" screen.
+     Country code, no "+" or spaces, e.g. "6281234567890". Leave "" to hide the button. --- */
+  contactWhatsApp: "",
+
   /* --- RSVP --- */
   rsvp: {
     endpoint:
@@ -746,6 +750,17 @@ Code below: you normally don't need to edit it.
       });
     }
 
+    // Already replied from this phone? Show the thank-you card instead of the form
+    const prevName = gName ? gName.value.trim() : "";
+    if (prevName) {
+      try {
+        const prev = JSON.parse(storeGet(rsvpKey(prevName)) || "null");
+        if (prev && prev.attendance) showRsvpDone(prevName, prev.attendance, false);
+      } catch (e) {
+        /* ignore broken saved data */
+      }
+    }
+
     // Handle Submit Form
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -809,34 +824,9 @@ Code below: you normally don't need to edit it.
           });
         }
 
-        const first = name.split(" ")[0];
-        const doneTitle = $("#doneTitle");
-        const doneText = $("#doneText");
-        const doneDemo = $("#doneDemo");
-        const rsvpDone = $("#rsvpDone");
-        const isAccept = att === "accept" || att === "Joyfully Accept";
-
-        if (doneTitle) {
-          doneTitle.textContent = isAccept
-            ? `Yay, ${first}!`
-            : `Thank you, ${first}`;
-        }
-        if (doneText) {
-          doneText.textContent = isAccept
-            ? "Thank you for confirming your attendance. We look forward to celebrating this special day with you."
-            : "Thank you for letting us know. We truly appreciate your love, prayers, and warm wishes.";
-        }
-        if (doneDemo) doneDemo.hidden = !!CONFIG.rsvp.endpoint;
-
-        form.hidden = true;
-        if (rsvpDone) {
-          rsvpDone.hidden = false;
-          rsvpDone.focus({ preventScroll: true });
-          const r = rsvpDone.getBoundingClientRect();
-          if (typeof burstPetals === "function") {
-            burstPetals(r.left + r.width / 2, r.top + 60, isAccept ? 40 : 16);
-          }
-        }
+        // Remember on this phone that this guest already replied
+        storeSet(rsvpKey(name), JSON.stringify({ attendance: att }));
+        showRsvpDone(name, att, true);
 
         await loadRsvpEntries();
       } catch (err) {
@@ -853,6 +843,53 @@ Code below: you normally don't need to edit it.
 
   }
 
+
+  /* ---------- Safe browser storage (some in-app browsers block it) ---------- */
+  function storeGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+  function storeSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  const rsvpKey = (name) => "wedding_rsvp:" + name.trim().toLowerCase();
+
+  function showRsvpDone(name, att, celebrate) {
+    const form = $("#rsvpForm");
+    const rsvpDone = $("#rsvpDone");
+    const doneTitle = $("#doneTitle");
+    const doneText = $("#doneText");
+    const first = name.split(" ")[0];
+    const isAccept = att === "accept" || att === "Joyfully Accept";
+
+    if (doneTitle) {
+      doneTitle.textContent = isAccept ? `Yay, ${first}!` : `Thank you, ${first}`;
+    }
+    if (doneText) {
+      doneText.textContent = isAccept
+        ? "Thank you for confirming your attendance. We look forward to celebrating this special day with you."
+        : "Thank you for letting us know. We truly appreciate your love, prayers, and warm wishes.";
+    }
+    if (form) form.hidden = true;
+    if (rsvpDone) {
+      rsvpDone.hidden = false;
+      if (celebrate) {
+        rsvpDone.focus({ preventScroll: true });
+        const r = rsvpDone.getBoundingClientRect();
+        if (typeof burstPetals === "function") {
+          burstPetals(r.left + r.width / 2, r.top + 60, isAccept ? 40 : 16);
+        }
+      }
+    }
+  }
 
   /* Nama tamu dari URL: sinkron, langsung tampil tanpa menunggu network */
   function applyGuestNameFromUrl() {
@@ -883,12 +920,27 @@ Code below: you normally don't need to edit it.
         <p class="access-note">
           Silakan hubungi calon pengantin untuk mendapatkan tautan undangan pribadi Anda.
         </p>
+        <a class="btn access-wa" id="accessWa" target="_blank" rel="noopener" hidden>Hubungi kami via WhatsApp</a>
         <div class="access-footer">With Love</div>
       </section>
     </main>`;
     document.getElementById("accessMessage").textContent =
       message || "Tautan undangan ini tidak dapat diakses.";
     document.title = "Akses Undangan Dibatasi";
+
+    // WhatsApp button with the guest's name filled in (hidden if no number set)
+    const waNumber = String(CONFIG.contactWhatsApp || "").replace(/\D/g, "");
+    const waBtn = document.getElementById("accessWa");
+    if (waNumber && waBtn) {
+      const guest = (
+        new URLSearchParams(window.location.search).get("to") || ""
+      ).trim();
+      const text = guest
+        ? `Halo, saya ${guest}. Saya tidak bisa membuka undangan pernikahan Putri & Yoga. Boleh minta tautan baru?`
+        : "Halo, saya tidak bisa membuka undangan pernikahan Putri & Yoga. Boleh minta tautan undangan saya?";
+      waBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+      waBtn.hidden = false;
+    }
   }
 
   /* Verifikasi ke Apps Script: dijalankan paralel, mengembalikan true/false */
@@ -904,13 +956,20 @@ Code below: you normally don't need to edit it.
       return false;
     }
 
-    let deviceId = localStorage.getItem("wedding_device_id");
+    // The device lock needs browser storage. If this browser blocks it,
+    // show a clear message instead of hanging on "Verifying...".
+    let deviceId = storeGet("wedding_device_id");
     if (!deviceId) {
       deviceId =
         window.crypto && typeof window.crypto.randomUUID === "function"
           ? window.crypto.randomUUID()
           : "device-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-      localStorage.setItem("wedding_device_id", deviceId);
+      if (!storeSet("wedding_device_id", deviceId)) {
+        denyAccess(
+          "Browser ini tidak dapat membuka undangan. Silakan buka tautan ini di Chrome atau Safari.",
+        );
+        return false;
+      }
     }
 
     // Timeout supaya tidak menggantung selamanya
@@ -1337,7 +1396,14 @@ Code below: you normally don't need to edit it.
     const guestParam = applyGuestNameFromUrl();
 
     // Mulai verifikasi SEKARANG, tapi jangan ditunggu
-    const verifyPromise = verifyGuest(guestParam);
+    // .catch: any unexpected error shows a message instead of a stuck button
+    const verifyPromise = verifyGuest(guestParam).catch((err) => {
+      console.error("Invitation verification crashed:", err);
+      denyAccess(
+        "Kami tidak dapat memverifikasi undangan Anda. Silakan coba lagi.",
+      );
+      return false;
+    });
 
     renderStory();
     splitWords();

@@ -2590,6 +2590,16 @@ textarea.input {
   line-height: 1.7;
 }
 
+.access-wa {
+  margin-top: 22px;
+  min-height: 46px;
+  font-size: 0.95rem;
+  padding: 0.6em 1.4em;
+}
+.access-wa[hidden] {
+  display: none;
+}
+
 .access-footer {
   margin-top: 34px;
   color: var(--olive, #68794d);
