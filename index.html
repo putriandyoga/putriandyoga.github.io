@@ -27,7 +27,7 @@
     <meta property="og:type" content="website" />
     <meta
       property="og:image"
-      content="https://putriandyoga.github.io/picture/preview.webp"
+      content="https://putriandyoga.github.io/picture/preview.jpg"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -314,6 +314,15 @@
                 </div>
               </div>
 
+              <a
+                class="btn cal-btn"
+                id="calBtn"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                >Save to Calendar</a
+              >
+
               <div class="orn">
                 <svg class="ic"><use href="#heart" /></svg>
               </div>
@@ -373,10 +382,6 @@
           </div>
         </div>
       </section>
-
-      <!-- =====================================================================
-     SECTION 6 — GALLERY
-     ===================================================================== -->
 
       <!-- =====================================================================
      SECTION 7 — LOCATION (postcard)
@@ -619,9 +624,9 @@
               <div class="field" style="width: 100%">
                 <label for="gWishes"
                   >Wishes &amp; prayers
-                  <style style="color: var(--burg, #8b3a3a)">
-                    *
-                  </style></label
+                  <span style="color: var(--burg, #8b3a3a)" aria-hidden="true"
+                    >*</span
+                  ></label
                 >
                 <textarea
                   class="input"
@@ -697,7 +702,7 @@
                   font-style: italic;
                 "
               >
-                Connecting to Google Sheet...
+                Loading wishes…
               </p>
             </div>
           </div>
@@ -742,8 +747,6 @@
               </button>
             </article>
           </div>
-
-          <p class="gift-note hand reveal"></p>
         </div>
       </section>
 
@@ -802,44 +805,6 @@
     <button class="to-top" id="toTop" type="button" aria-label="Back to top">
       <svg class="ic"><use href="#sf" /></svg><span class="arrow">↑</span>
     </button>
-
-    <!-- Gallery lightbox -->
-    <div
-      id="lightbox"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Photo viewer"
-    >
-      <button
-        class="lb-btn lb-close"
-        id="lbClose"
-        type="button"
-        aria-label="Close photo"
-      >
-        ✕
-      </button>
-      <button
-        class="lb-btn lb-prev"
-        id="lbPrev"
-        type="button"
-        aria-label="Previous photo"
-      >
-        ‹
-      </button>
-      <button
-        class="lb-btn lb-next"
-        id="lbNext"
-        type="button"
-        aria-label="Next photo"
-      >
-        ›
-      </button>
-      <figure class="lb-fig">
-        <img id="lbImg" alt="" />
-        <figcaption id="lbCap"></figcaption>
-        <span class="lb-count" id="lbCount"></span>
-      </figure>
-    </div>
 
     <script src="script.js" defer></script>
   </body>

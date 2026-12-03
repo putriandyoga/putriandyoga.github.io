@@ -41,10 +41,11 @@ const CONFIG = {
   weddingDate: ISO format WITH the timezone offset (+08:00 = WITA, Central Indonesia).
   Used for the countdown and for the date shown on the card.
   timeZone: the IANA zone of the venue, so every guest sees the same calendar date. */
-  weddingDate: "2027-01-17T10:00:00+08:00", // ← PLACEHOLDER DATE, replace it
+  weddingDate: "2027-01-17T07:00:00+08:00", // Akad Nikah start (countdown target)
+  endDate: "2027-01-17T12:00:00+08:00", // used for the Save to Calendar event end
   timeZone: "Asia/Makassar",
-  ceremonyTime: "07:00 AM", // shown on the card
-  receptionTime: "08:00 AM",
+  ceremonyTime: "07.00 WITA", // shown on the card
+  receptionTime: "08.00 WITA",
 
   /* --- Venue --- */
   venue: {
@@ -94,20 +95,8 @@ const CONFIG = {
       photo: "gallery/blue-bg.webp",
     },
   ],
-  /* --- Gallery: replace each src with your own image URL (leave "" to keep the placeholder) --- */
-  gallery: [
-    { src: "", caption: "golden hour" },
-    { src: "", caption: "our little moments" },
-    { src: "", caption: "sunshine & you" },
-    { src: "", caption: "sweet summer" },
-    { src: "", caption: "laughing together" },
-    { src: "", caption: "coffee dates" },
-    { src: "", caption: "the way you look at me" },
-    { src: "", caption: "forever starts here" },
-  ],
-
   /* --- Music: use YOUR OWN licensed/royalty-free audio file. --- */
-  audio: { src: "music/best-part.mp3", title: "[SONG TITLE]" },
+  audio: { src: "music/best-part.mp3" },
 
   /* --- RSVP --- */
   rsvp: {
@@ -361,34 +350,6 @@ Code below: you normally don't need to edit it.
   }
 
   /* ---------- 4. Story timeline ---------- */
-  // function renderStory() {
-  //   const timeline = $("#timeline");
-  //   if (!timeline) return;
-  //   const rots = [-3, 2.5, -2, 3];
-  //   timeline.innerHTML = CONFIG.story
-  //     .map(
-  //       (s, i) => `
-  //   <article class="tl-item${i % 2 ? " flip" : ""}">
-  //     <div class="badge"><svg class="ic spin"><use href="#sf"/></svg><span>${i + 1}</span></div>
-  //     <figure class="polaroid reveal" style="--rot:${rots[i % 4]}deg">
-  //       <span class="tape"></span>
-  //       <div class="ph"><img src="${esc(s.photo || placeholder(i, "Your photo here"))}" alt="${esc(s.photo ? s.caption : "Placeholder photo: " + s.title)}" loading="lazy"></div>
-  //       <figcaption class="cap">${esc(s.caption)}</figcaption>
-  //       <svg class="ic stk"><use href="#sf"/></svg>
-  //     </figure>
-  //     <div class="note reveal">
-  //       <div class="note-in">
-  //         <svg class="ic mini spin"><use href="#dz"/></svg>
-  //         <span class="date">${esc(s.date)}</span>
-  //         <h3>${esc(s.title)}</h3>
-  //         <p>${esc(s.text)}</p>
-  //         <svg class="ic heart"><use href="#heart"/></svg>
-  //       </div>
-  //     </div>
-  //   </article>`,
-  //     )
-  //     .join("");
-  // }
   function renderStory() {
     const timeline = $("#timeline");
     if (!timeline) return;
@@ -420,111 +381,6 @@ Code below: you normally don't need to edit it.
       )
       .join("");
   }
-  /* ---------- 5. Gallery + lightbox ---------- */
-  const gallery = CONFIG.gallery.map((g, i) => ({
-    src: g.src || placeholder(i + 1, "Your photo here"),
-    caption: g.caption,
-    real: !!g.src,
-  }));
-  function renderGallery() {
-    const gGrid = $("#gGrid");
-    if (!gGrid) return;
-    const rots = [-3.5, 2, -1.5, 3, -2.5, 1.5, 3.5, -2];
-    gGrid.innerHTML = gallery
-      .map(
-        (g, i) => `
-    <button type="button" class="polaroid g-item reveal" data-i="${i}" style="--rot:${rots[i % rots.length]}deg" aria-label="Open photo ${i + 1}: ${esc(g.caption)}">
-      <span class="ph"><img src="${esc(g.src)}" alt="${esc(g.real ? g.caption : "Placeholder photo " + (i + 1))}" loading="lazy"></span>
-      <span class="cap">${esc(g.caption)}</span>
-      ${i % 3 === 0 ? '<svg class="ic stk"><use href="#sf"/></svg>' : i % 3 === 1 ? '<svg class="ic stk"><use href="#dz"/></svg>' : ""}
-    </button>`,
-      )
-      .join("");
-  }
-  function setupLightbox() {
-    const lb = $("#lightbox"),
-      img = $("#lbImg"),
-      cap = $("#lbCap"),
-      count = $("#lbCount");
-    if (!lb || !img) return;
-    let idx = 0,
-      opener = null;
-    const show = (i) => {
-      idx = (i + gallery.length) % gallery.length;
-      img.src = gallery[idx].src;
-      img.alt = gallery[idx].real
-        ? gallery[idx].caption
-        : "Placeholder photo " + (idx + 1);
-      if (cap) cap.textContent = gallery[idx].caption;
-      if (count) count.textContent = `${idx + 1} / ${gallery.length}`;
-    };
-    const open = (i, from) => {
-      opener = from;
-      show(i);
-      lb.classList.add("open");
-      document.body.style.overflow = "hidden";
-      const lbClose = $("#lbClose");
-      if (lbClose) lbClose.focus();
-    };
-    const close = () => {
-      lb.classList.remove("open");
-      document.body.style.overflow = "";
-      if (opener) opener.focus();
-    };
-    const gGrid = $("#gGrid");
-    if (gGrid) {
-      gGrid.addEventListener("click", (e) => {
-        const b = e.target.closest(".g-item");
-        if (b) open(+b.dataset.i, b);
-      });
-    }
-    const lbClose = $("#lbClose");
-    if (lbClose) lbClose.addEventListener("click", close);
-    const lbPrev = $("#lbPrev");
-    if (lbPrev) lbPrev.addEventListener("click", () => show(idx - 1));
-    const lbNext = $("#lbNext");
-    if (lbNext) lbNext.addEventListener("click", () => show(idx + 1));
-    lb.addEventListener("click", (e) => {
-      if (e.target === lb) close();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (!lb.classList.contains("open")) return;
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowLeft") show(idx - 1);
-      if (e.key === "ArrowRight") show(idx + 1);
-      if (e.key === "Tab") {
-        const f = $$("button", lb),
-          first = f[0],
-          last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          if (last) last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          if (first) first.focus();
-        }
-      }
-    });
-    let sx = null;
-    lb.addEventListener(
-      "touchstart",
-      (e) => {
-        sx = e.touches[0].clientX;
-      },
-      { passive: true },
-    );
-    lb.addEventListener(
-      "touchend",
-      (e) => {
-        if (sx === null) return;
-        const dx = e.changedTouches[0].clientX - sx;
-        if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
-        sx = null;
-      },
-      { passive: true },
-    );
-  }
-
   /* ---------- 6. Word-by-word text & scroll reveals ---------- */
   function splitWords() {
     $$("[data-words], .intro-line").forEach((el) => {
@@ -697,9 +553,8 @@ Code below: you normally don't need to edit it.
     const l1 = $("#introL1"),
       l2 = $("#introL2");
     if (!intro || !btn) return;
-    const n1 = l1 ? $$(".w", l1).length : 0,
-      n2 = l2 ? $$(".w", l2).length : 0;
-    if (l2) l2.style.setProperty("--base", n1 * 0.13 + 0.9 + "s");
+    const n1 = l1 ? $(".w", l1).length : 0;
+    if (l2) l2.style.setProperty("--base", n1 * 0.07 + 0.3 + "s");
 
     requestAnimationFrame(() => {
       if (l1) l1.classList.add("in");
@@ -714,7 +569,8 @@ Code below: you normally don't need to edit it.
       verified = ok;
     });
 
-    const total = reduced ? 100 : (n1 * 0.13 + 0.9 + n2 * 0.13 + 0.8) * 1000;
+    // Button starts fading in at ~2s (1s fade), so it is ready at about 3s
+    const total = reduced ? 100 : 2000;
     setTimeout(async () => {
       btn.classList.add("show");
       if (!verified) btn.textContent = "Verifying...";
@@ -796,134 +652,6 @@ Code below: you normally don't need to edit it.
   }
 
   /* ---------- 10. RSVP ---------- */
-  // function setupRSVP() {
-  //   const form = $("#rsvpForm"),
-  //     guests = $("#gCount"),
-  //     max = CONFIG.rsvp.maxGuests || 10;
-  //   if (!form || !guests) return;
-  //   guests.max = max;
-  //   const devNote = $("#devNote");
-  //   if (CONFIG.rsvp.endpoint && devNote) devNote.hidden = true;
-
-  //   const clamp = (v) => Math.max(1, Math.min(max, v || 1));
-  //   const gMinus = $("#gMinus");
-  //   const gPlus = $("#gPlus");
-  //   if (gMinus)
-  //     gMinus.addEventListener("click", () => {
-  //       guests.value = clamp(+guests.value - 1);
-  //     });
-  //   if (gPlus)
-  //     gPlus.addEventListener("click", () => {
-  //       guests.value = clamp(+guests.value + 1);
-  //     });
-  //   guests.addEventListener("change", () => {
-  //     guests.value = clamp(+guests.value);
-  //   });
-  //   $$("input[name=attendance]", form).forEach((r) =>
-  //     r.addEventListener("change", () => {
-  //       const guestsField = $("#guestsField");
-  //       const errAtt = $("#errAtt");
-  //       if (guestsField)
-  //         guestsField.hidden = form.attendance.value === "decline";
-  //       if (errAtt) errAtt.textContent = "";
-  //     }),
-  //   );
-  //   const gName = $("#gName");
-  //   const errName = $("#errName");
-  //   if (gName && errName) {
-  //     gName.addEventListener("input", () => {
-  //       errName.textContent = "";
-  //     });
-  //   }
-
-  //   async function sendRSVP(payload) {
-  //     if (!CONFIG.rsvp.endpoint) {
-  //       await sleep(700);
-  //       return { demo: true };
-  //     }
-  //     await fetch(CONFIG.rsvp.endpoint, {
-  //       method: "POST",
-  //       mode: "no-cors",
-  //       headers: { "Content-Type": "text/plain;charset=utf-8" },
-  //       body: JSON.stringify(payload),
-  //     });
-  //     return { demo: false };
-  //   }
-
-  //   form.addEventListener("submit", async (e) => {
-  //     e.preventDefault();
-  //     const errSend = $("#errSend");
-  //     if (errSend) errSend.textContent = "";
-  //     const name = form.guestName.value.trim(),
-  //       att = form.attendance.value;
-  //     let bad = false;
-  //     if (!name) {
-  //       if (errName) errName.textContent = "Please tell us your name ";
-  //       bad = true;
-  //     }
-  //     const errAtt = $("#errAtt");
-  //     if (!att) {
-  //       if (errAtt)
-  //         errAtt.textContent = "Please choose one of the options above.";
-  //       bad = true;
-  //     }
-  //     if (bad) {
-  //       (!name ? form.guestName : $("input[name=attendance]", form)).focus();
-  //       return;
-  //     }
-
-  //     const payload = {
-  //       timestamp: new Date().toISOString(),
-  //       name,
-  //       attendance: att,
-  //       guests: att === "accept" ? clamp(+guests.value) : 0,
-  //       wishes: form.wishes.value.trim(),
-  //     };
-  //     const btn = $("#rsvpBtn");
-  //     if (btn) {
-  //       btn.disabled = true;
-  //       btn.textContent = "Sending…";
-  //     }
-  //     try {
-  //       const res = await sendRSVP(payload);
-  //       const first = name.split(" ")[0];
-  //       const doneTitle = $("#doneTitle");
-  //       const doneText = $("#doneText");
-  //       const doneDemo = $("#doneDemo");
-  //       const rsvpDone = $("#rsvpDone");
-
-  //       if (doneTitle)
-  //         doneTitle.textContent =
-  //           att === "accept" ? `Yay, ${first}!` : `Thank you, ${first}`;
-  //       if (doneText) {
-  //         doneText.textContent =
-  //           att === "accept"
-  //             ? "We are so happy you will bloom with us. Your sunshine will make our day even brighter. "
-  //             : "We will miss you dearly, but we are grateful for your love and prayers. You will be in our hearts on our special day.";
-  //       }
-  //       if (doneDemo) doneDemo.hidden = !res.demo;
-  //       form.hidden = true;
-  //       if (rsvpDone) {
-  //         rsvpDone.hidden = false;
-  //         rsvpDone.focus({ preventScroll: true });
-  //         const r = rsvpDone.getBoundingClientRect();
-  //         burstPetals(
-  //           r.left + r.width / 2,
-  //           r.top + 60,
-  //           att === "accept" ? 40 : 16,
-  //         );
-  //       }
-  //     } catch (err) {
-  //       if (errSend)
-  //         errSend.textContent =
-  //           "Hmm, something went wrong while sending. Please check your connection and try again.";
-  //       if (btn) {
-  //         btn.disabled = false;
-  //         btn.textContent = "Send My RSVP ";
-  //       }
-  //     }
-  //   });
-  // }
   /* ---------- 10. RSVP & GUEST VALIDATION ---------- */
   function setupRSVP() {
     const form = $("#rsvpForm");
@@ -1123,142 +851,8 @@ Code below: you normally don't need to edit it.
       }
     });
 
-    // initGuestUrlAndSecurity();
   }
 
-  // async function initGuestUrlAndSecurity() {
-  //   const params = new URLSearchParams(window.location.search);
-  //   const guestParam = (params.get("to") || "").trim();
-  //   const introGuestElement = document.getElementById("introGuestName");
-  //   if (introGuestElement && guestParam) {
-  //     introGuestElement.textContent = decodeURIComponent(guestParam);
-  //   }
-  //   // Elemen untuk menampilkan pesan akses ditolak
-  //   let accessDeniedShown = false;
-
-  //   function denyAccess(message) {
-  //     // Cegah tampilan dibuat berulang kali.
-  //     if (accessDeniedShown) return;
-
-  //     accessDeniedShown = true;
-
-  //     document.body.innerHTML = `
-  //   <main class="access-screen">
-  //     <section class="access-card" role="alert" aria-live="assertive">
-
-  //       <div class="access-ornament" aria-hidden="true">✿</div>
-
-  //       <h1 class="access-title">
-  //         Akses Undangan<br>
-  //         Dibatasi
-  //       </h1>
-
-  //       <div class="access-divider" aria-hidden="true">
-  //         <span>✦</span>
-  //       </div>
-
-  //       <p class="access-message" id="accessMessage"></p>
-
-  //       <p class="access-note">
-  //         Silakan hubungi calon pengantin untuk mendapatkan tautan
-  //         undangan pribadi Anda.
-  //       </p>
-
-  //       <div class="access-footer">With Love</div>
-
-  //     </section>
-  //   </main>
-  // `;
-
-  //     document.getElementById("accessMessage").textContent =
-  //       message || "Tautan undangan ini tidak dapat diakses.";
-
-  //     document.title = "Akses Undangan Dibatasi";
-  //   }
-
-  //   // Tidak ada parameter ?to= berarti langsung ditolak
-  //   if (!guestParam) {
-  //     denyAccess("Tautan undangan ini tidak valid atau tidak lengkap.");
-  //     return false;
-  //   }
-
-  //   if (!CONFIG.rsvp || !CONFIG.rsvp.endpoint) {
-  //     denyAccess(
-  //       "Undangan tidak dapat diverifikasi. Silakan coba beberapa saat lagi.",
-  //     );
-  //     return false;
-  //   }
-
-  //   // Buat ID perangkat yang disimpan di browser
-  //   let deviceId = localStorage.getItem("wedding_device_id");
-
-  //   if (!deviceId) {
-  //     deviceId =
-  //       window.crypto && typeof window.crypto.randomUUID === "function"
-  //         ? window.crypto.randomUUID()
-  //         : "device-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-
-  //     localStorage.setItem("wedding_device_id", deviceId);
-  //   }
-
-  //   try {
-  //     const verifyUrl = new URL(CONFIG.rsvp.endpoint);
-
-  //     verifyUrl.searchParams.set("to", guestParam);
-  //     verifyUrl.searchParams.set("device_id", deviceId);
-
-  //     const response = await fetch(verifyUrl.toString(), {
-  //       method: "GET",
-  //       redirect: "follow",
-  //       cache: "no-store",
-  //     });
-
-  //     if (!response.ok) {
-  //       throw new Error("Verification request failed");
-  //     }
-
-  //     const result = await response.json();
-
-  //     if (result.status !== "success" || result.access !== "granted") {
-  //       const messages = {
-  //         unregistered: "Nama tamu ini tidak terdaftar di daftar tamu kami.",
-  //         forwarded:
-  //           "Undangan ini telah dibuka atau terdaftar di perangkat lain.",
-  //         missing_parameters: "Tautan undangan tidak lengkap.",
-  //         noguestsheet: "Daftar tamu tidak dapat ditemukan.",
-  //       };
-
-  //       denyAccess(
-  //         messages[result.reason] ||
-  //           "Anda tidak memiliki izin untuk mengakses undangan ini.",
-  //       );
-
-  //       return false;
-  //     }
-
-  //     // Akses berhasil
-  //     const gNameInput = $("#gName");
-  //     const guestElement =
-  //       document.getElementById("targetGuestName") ||
-  //       document.getElementById("guestName");
-
-  //     if (guestElement) guestElement.textContent = guestParam;
-  //     if (gNameInput) gNameInput.value = guestParam;
-
-  //     await loadRsvpEntries();
-
-  //     return true;
-  //   } catch (error) {
-  //     console.error("Invitation verification failed:", error);
-
-  //     denyAccess(
-  //       "Kami tidak dapat memverifikasi undangan Anda. Periksa koneksi internet Anda lalu coba lagi.",
-  //     );
-
-  //     return false;
-  //   }
-  // }
-  // Fungsi Memuat Daftar RSVP untuk Tes Koneksi Google Sheet
 
   /* Nama tamu dari URL: sinkron, langsung tampil tanpa menunggu network */
   function applyGuestNameFromUrl() {
@@ -1370,7 +964,7 @@ Code below: you normally don't need to edit it.
 
     if (!CONFIG.rsvp || !CONFIG.rsvp.endpoint) {
       container.innerHTML =
-        "<p style='text-align: center; color: #8b3a3a; font-style: italic;'>CONFIG.rsvp.endpoint belum diatur di file konfigurasi.</p>";
+        "<p style='text-align: center; color: #8b3a3a; font-style: italic;'>Wishes are not available right now.</p>";
       return;
     }
 
@@ -1407,12 +1001,12 @@ Code below: you normally don't need to edit it.
           });
       } else {
         container.innerHTML =
-          "<p style='text-align: center; color: var(--text-light); font-style: italic;'>Belum ada data RSVP di Google Sheet.</p>";
+          "<p style='text-align: center; color: var(--text-light); font-style: italic;'>No wishes yet. Be the first to leave one!</p>";
       }
     } catch (err) {
       console.error("Gagal terhubung ke Google Sheet:", err);
       container.innerHTML =
-        "<p style='text-align: center; color: #a94442; font-style: italic;'>Gagal memuat data. Periksa kembali URL Endpoint Apps Script / CORS.</p>";
+        "<p style='text-align: center; color: #a94442; font-style: italic;'>We couldn&#39;t load the wishes right now. Please try again later.</p>";
     }
   }
 
@@ -1526,67 +1120,6 @@ Code below: you normally don't need to edit it.
     }
   });
   /* ---------- 11. Music player (Compact round button widget) ---------- */
-  // function startMusic(fromIntro) {
-  //   if (!CONFIG.audio.src) return false;
-  //   if (!audio) {
-  //     audio = new Audio(CONFIG.audio.src);
-  //     audio.loop = true;
-  //     audio.volume = 0.6;
-  //     audio.addEventListener("error", () => {
-  //       toast("Could not load the audio file. Please check CONFIG.audio.src.");
-  //       setPlaying(false);
-  //     });
-  //   }
-  //   audio
-  //     .play()
-  //     .then(() => setPlaying(true))
-  //     .catch(() => {
-  //       setPlaying(false);
-  //       if (!fromIntro)
-  //         toast("Your browser blocked the audio. Tap play again.");
-  //     });
-  //   return true;
-  // }
-
-  // function setPlaying(on) {
-  //   const btn = $("#music");
-  //   if (!btn) return;
-  //   btn.classList.toggle("playing", on);
-  //   const icPlay = $("#icPlay");
-  //   const icPause = $("#icPause");
-  //   if (icPlay) icPlay.hidden = on;
-  //   if (icPause) icPause.hidden = !on;
-  //   btn.setAttribute("aria-pressed", on);
-  //   btn.setAttribute("aria-label", on ? "Pause music" : "Play music");
-  // }
-
-  // let toastTimer;
-  // function toast(msg) {
-  //   const t = $("#toast");
-  //   if (!t) return;
-  //   t.textContent = msg;
-  //   t.classList.add("show");
-  //   clearTimeout(toastTimer);
-  //   toastTimer = setTimeout(() => t.classList.remove("show"), 3800);
-  // }
-
-  // function setupMusic() {
-  //   const musicBtn = $("#music");
-  //   if (!musicBtn) return;
-  //   musicBtn.addEventListener("click", () => {
-  //     if (!CONFIG.audio.src) {
-  //       toast("Add your own audio file in CONFIG.audio.src to enable music 🎵");
-  //       return;
-  //     }
-  //     if (audio && !audio.paused) {
-  //       audio.pause();
-  //       setPlaying(false);
-  //     } else {
-  //       startMusic(false);
-  //     }
-  //   });
-  // }
-
   /* ---------- 12. Menu, back-to-top, parallax, cursor, closing ---------- */
   function setupUI() {
     const mb = $("#menuBtn"),
@@ -1738,6 +1271,64 @@ Code below: you normally don't need to edit it.
       }, 2200);
     }
   });
+  /* ---------- Save to Calendar ---------- */
+  function setupCalendar() {
+    const btn = $("#calBtn");
+    if (!btn) return;
+    const start = new Date(CONFIG.weddingDate);
+    if (isNaN(start)) return;
+    const end = CONFIG.endDate
+      ? new Date(CONFIG.endDate)
+      : new Date(start.getTime() + 5 * 3600 * 1000);
+    // 2027-01-16T23:00:00.000Z -> 20270116T230000Z
+    const utc = (d) =>
+      d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const title = `Pernikahan ${CONFIG.bride.short} & ${CONFIG.groom.short}`;
+    const details = `Akad Nikah ${CONFIG.ceremonyTime}, Resepsi ${CONFIG.receptionTime}`;
+    const location = `${CONFIG.venue.name}, ${CONFIG.venue.address}`.trim();
+    const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+
+    if (isApple) {
+      // iPhone / Mac: an .ics file opens straight in the Calendar app
+      const icsEsc = (t) => String(t).replace(/([\\;,])/g, "\\$1");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//wedding-invitation//EN",
+        "BEGIN:VEVENT",
+        `UID:wedding-${utc(start)}@invitation`,
+        `DTSTAMP:${utc(new Date())}`,
+        `DTSTART:${utc(start)}`,
+        `DTEND:${utc(end)}`,
+        `SUMMARY:${icsEsc(title)}`,
+        `DESCRIPTION:${icsEsc(details)}`,
+        `LOCATION:${icsEsc(location)}`,
+        "BEGIN:VALARM",
+        "TRIGGER:-P1D",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:${icsEsc(title)}`,
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n");
+      btn.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+      btn.setAttribute("download", "wedding.ics");
+      btn.removeAttribute("target");
+    } else {
+      // Android / Windows: Google Calendar "add event" page
+      const p = new URLSearchParams({
+        action: "TEMPLATE",
+        text: title,
+        dates: `${utc(start)}/${utc(end)}`,
+        details:
+          details + (CONFIG.venue.mapsLink ? "\n" + CONFIG.venue.mapsLink : ""),
+        location,
+        ctz: CONFIG.timeZone,
+      });
+      btn.href = "https://calendar.google.com/calendar/render?" + p.toString();
+    }
+  }
+
   /* ---------- boot ---------- */
   function init() {
     buildSymbols();
@@ -1749,12 +1340,11 @@ Code below: you normally don't need to edit it.
     const verifyPromise = verifyGuest(guestParam);
 
     renderStory();
-    renderGallery();
     splitWords();
     setupReveals();
     setupAmbient();
     setupCountdown();
-    setupLightbox();
+    setupCalendar();
     setupRSVP();
     setupMusic();
     setupUI();

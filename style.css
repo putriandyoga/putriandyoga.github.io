@@ -4,7 +4,7 @@
    1. Tokens & base        6. Story / timeline       11. Closing
    2. Texture & helpers    7. Invitation card        12. UI widgets
    3. Decor (flowers…)     8. Countdown              13. Responsive
-   4. Intro / envelope     9. Gallery & lightbox     14. Reduced motion
+   4. Intro / envelope                               14. Reduced motion
    5. Title scene         10. Location & RSVP
    ===================================================================== */
 
@@ -248,6 +248,9 @@ body::after {
     transform 0.7s ease,
     filter 0.7s ease;
   transition-delay: calc(var(--i) * 0.13s + var(--base, 0s));
+}
+.intro-line .w {
+  transition-delay: calc(var(--i) * 0.07s + var(--base, 0s));
 }
 .words.in .w {
   opacity: 1;
@@ -1271,6 +1274,12 @@ body::after {
 .date-hero {
   margin: 22px 0 8px;
 }
+.cal-btn {
+  margin-top: 22px;
+  min-height: 46px;
+  font-size: 0.95rem;
+  padding: 0.6em 1.4em;
+}
 .date-hero .dow {
   font-family: var(--f-script);
   font-size: clamp(1.9rem, 7vw, 2.6rem);
@@ -1515,122 +1524,6 @@ body::after {
   font-family: var(--f-serif);
   font-size: 1.4rem;
   margin-top: 8px;
-}
-
-/* ---------- 9. Gallery & lightbox ---------- */
-.gallery {
-  --bg: var(--cream);
-  --prev: var(--vanilla);
-}
-.g-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 30px 14px;
-  margin-top: 50px;
-  justify-items: center;
-}
-.g-item {
-  cursor: zoom-in;
-  font-family: inherit;
-}
-.g-item:hover,
-.g-item:focus-visible {
-  transform: rotate(0) scale(1.06) translateY(-6px);
-  box-shadow: 0 22px 30px -14px rgba(118, 84, 58, 0.7);
-  z-index: 3;
-}
-.g-item .cap {
-  font-size: 1.15rem;
-}
-.g-item .stk {
-  width: 34px;
-  font-size: 34px;
-}
-
-#lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(58, 40, 26, 0.9);
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.3s,
-    visibility 0.3s;
-}
-#lightbox.open {
-  opacity: 1;
-  visibility: visible;
-}
-.lb-fig {
-  position: relative;
-  margin: 0;
-  max-width: min(92vw, 560px);
-  background: #fffdf6;
-  padding: 12px 12px 0;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  transform: rotate(-1deg);
-}
-.lb-fig img {
-  display: block;
-  max-width: 100%;
-  max-height: 66vh;
-  width: auto;
-  margin: 0 auto;
-  filter: sepia(0.12) saturate(1.08);
-}
-.lb-fig figcaption {
-  font-family: var(--f-hand);
-  font-weight: 700;
-  font-size: 1.6rem;
-  text-align: center;
-  color: var(--brown);
-  padding: 12px 8px 6px;
-}
-.lb-count {
-  display: block;
-  text-align: center;
-  font-size: 0.8rem;
-  letter-spacing: 0.2em;
-  color: var(--olive);
-  padding-bottom: 12px;
-  font-weight: 700;
-}
-.lb-btn {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 2px solid var(--brown);
-  background: var(--sun);
-  color: var(--brown);
-  font-size: 1.5rem;
-  font-weight: 700;
-  box-shadow: 2px 3px 0 var(--brown);
-  transition: transform 0.2s;
-}
-.lb-btn:hover {
-  transform: scale(1.08);
-}
-.lb-prev {
-  left: max(10px, 2vw);
-  top: 50%;
-  translate: 0 -50%;
-}
-.lb-next {
-  right: max(10px, 2vw);
-  top: 50%;
-  translate: 0 -50%;
-}
-.lb-close {
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, 2vw);
 }
 
 /* ---------- 10. Location & RSVP ---------- */
@@ -2159,16 +2052,6 @@ textarea.input {
   padding: 0.55em 1.4em;
   font-size: 0.98rem;
 }
-.gift-note {
-  margin-top: 30px;
-  text-align: center;
-  font-size: 1.5rem;
-  color: var(--olive);
-}
-.gift-note:empty {
-  display: none;
-}
-
 /* ---------- 11. Closing ---------- */
 .closing {
   min-height: 100svh;
