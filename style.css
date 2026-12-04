@@ -2432,164 +2432,54 @@ textarea.input {
 }
 /* =========================================================
    INVITATION ACCESS — Restricted / Verification Error
-   Uses the existing wedding design tokens from :root
+   Shown inside the opening screen (#intro) and built on the
+   same .card / .paper / .orn styles as the invitation card.
    ========================================================= */
-
-.access-screen {
-  --access-ink: var(--ink, #514638);
-  --access-muted: #887c6c;
-  --access-line: rgba(128, 102, 83, 0.2);
-
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
-  padding: clamp(24px, 5vw, 64px) 20px;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      ellipse at 12% 12%,
-      rgba(185, 201, 168, 0.2),
-      transparent 34%
-    ),
-    radial-gradient(
-      ellipse at 88% 88%,
-      rgba(239, 210, 189, 0.28),
-      transparent 36%
-    ),
-    var(--cream, #fffdf6);
-  color: var(--access-ink);
-  font-family: var(--f-ui, sans-serif);
-  text-align: center;
-}
-
-/* Soft decorative circles */
-.access-screen::before,
-.access-screen::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: clamp(180px, 32vw, 380px);
-  aspect-ratio: 1;
-  border: 1px solid rgba(217, 164, 65, 0.22);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.access-screen::before {
-  top: -160px;
-  left: -130px;
-  box-shadow:
-    0 0 0 16px rgba(217, 164, 65, 0.035),
-    0 0 0 32px rgba(217, 164, 65, 0.025);
-}
-
-.access-screen::after {
-  right: -150px;
-  bottom: -180px;
-  box-shadow:
-    0 0 0 16px rgba(185, 201, 168, 0.06),
-    0 0 0 32px rgba(185, 201, 168, 0.035);
-}
-
 .access-card {
-  position: relative;
-  width: min(100%, 520px);
-  padding: clamp(38px, 7vw, 64px) clamp(24px, 6vw, 54px);
-  background: rgba(255, 253, 249, 0.94);
-  border: 1px solid rgba(217, 164, 65, 0.55);
-  box-shadow:
-    0 24px 60px rgba(80, 61, 43, 0.08),
-    0 5px 16px rgba(80, 61, 43, 0.04);
-  /* animation: access-appear 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; */
+  width: min(100%, 460px);
+  padding: clamp(34px, 8vw, 52px) clamp(22px, 6vw, 40px);
+  animation: access-appear 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-
-/* Inner ornamental frame */
-.access-card::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border: 1px solid rgba(217, 164, 65, 0.3);
-  pointer-events: none;
-}
-
-/* Small floral ornament */
-.access-ornament {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
-  margin: 0 auto 24px;
-  border: 1px solid rgba(217, 164, 65, 0.42);
-  border-radius: 50%;
-  background: var(--vanilla, #f8f5e9);
-  color: var(--olive, #68794d);
-  font-family: var(--f-script, cursive);
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.access-eyebrow {
-  margin-bottom: 12px;
-  color: var(--olive, #68794d);
-  font-family: var(--f-ui, sans-serif);
-  font-size: 0.7rem;
+.access-kicker {
+  display: block;
+  font-family: var(--f-hand);
   font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font-size: clamp(1.7rem, 6vw, 2.2rem);
+  line-height: 1;
+  color: var(--olive);
 }
-
 .access-title {
-  max-width: 390px;
-  margin: 0 auto;
-  color: var(--brown, #806653);
-  font-family: var(--f-display, Georgia, serif);
-  font-size: clamp(2rem, 7vw, 3rem);
+  margin: 10px auto 0;
+  max-width: 340px;
+  font-family: var(--f-display);
   font-weight: 500;
-  line-height: 1.08;
+  font-size: clamp(1.9rem, 7.4vw, 2.6rem);
+  line-height: 1.12;
+  color: var(--brown);
   text-wrap: balance;
 }
-
-.access-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: min(220px, 70%);
-  margin: 24px auto;
-  color: var(--honey, #d9a441);
+.access-card .orn {
+  margin: 18px auto;
+  max-width: 220px;
 }
-
-.access-divider::before,
-.access-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(217, 164, 65, 0.65));
-}
-
-.access-divider::after {
-  transform: rotate(180deg);
-}
-
 .access-message {
-  max-width: 360px;
-  margin: 0 auto;
-  color: var(--access-ink);
-  font-family: var(--f-serif, Georgia, serif);
-  font-size: clamp(1.15rem, 3.8vw, 1.35rem);
-  line-height: 1.5;
-}
-
-.access-note {
   max-width: 340px;
-  margin: 14px auto 0;
-  color: var(--access-muted);
-  font-size: 0.88rem;
-  line-height: 1.7;
+  margin: 0 auto;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: clamp(1.2rem, 4.4vw, 1.4rem);
+  line-height: 1.45;
+  color: var(--brown);
 }
-
+.access-note {
+  max-width: 320px;
+  margin: 12px auto 0;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 3.8vw, 1.2rem);
+  line-height: 1.5;
+  color: var(--olive);
+}
 .access-wa {
   margin-top: 22px;
   min-height: 46px;
@@ -2599,50 +2489,24 @@ textarea.input {
 .access-wa[hidden] {
   display: none;
 }
-
 .access-footer {
-  margin-top: 34px;
-  color: var(--olive, #68794d);
-  font-family: var(--f-hand, cursive);
-  font-size: 1.35rem;
+  margin-top: 24px;
+  font-family: var(--f-script);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 5vw, 1.6rem);
+  line-height: 1.2;
+  color: var(--olive);
 }
-
-.access-footer::before {
-  content: "✿";
-  display: block;
-  margin-bottom: 8px;
-  color: var(--honey, #d9a441);
-  font-family: var(--f-ui, sans-serif);
-  font-size: 1rem;
-}
-
 @keyframes access-appear {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(18px) rotate(-0.4deg);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: rotate(-0.4deg);
   }
 }
-
-@media (max-width: 480px) {
-  .access-card {
-    padding: 42px 25px;
-  }
-
-  .access-card::before {
-    inset: 8px;
-  }
-
-  .access-ornament {
-    width: 58px;
-    height: 58px;
-    margin-bottom: 20px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .access-card {
     animation: none;

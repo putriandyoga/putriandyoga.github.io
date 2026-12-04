@@ -909,21 +909,47 @@ Code below: you normally don't need to edit it.
     accessDeniedShown = true;
     if (audio) audio.pause();
 
-    document.body.className = "";
-    document.body.innerHTML = `
-    <main class="access-screen">
-      <section class="access-card" role="alert" aria-live="assertive">
-        <div class="access-ornament" aria-hidden="true">✿</div>
-        <h1 class="access-title">Akses Undangan<br>Dibatasi</h1>
-        <div class="access-divider" aria-hidden="true"><span>✦</span></div>
-        <p class="access-message" id="accessMessage"></p>
-        <p class="access-note">
-          Silakan hubungi calon pengantin untuk mendapatkan tautan undangan pribadi Anda.
-        </p>
-        <a class="btn access-wa" id="accessWa" target="_blank" rel="noopener" hidden>Hubungi kami via WhatsApp</a>
-        <div class="access-footer">With Love</div>
-      </section>
-    </main>`;
+    // Same look as the invitation: the card sits inside the opening screen
+    // (sunbeams, sunflower corners, falling petals) instead of a blank page.
+    const card = `
+      <section class="card paper access-card" role="alert" aria-live="assertive">
+        <div class="cluster tl sm" data-cluster></div>
+        <div class="cluster br sm" data-cluster></div>
+        <div class="card-in">
+          <span class="access-kicker">Mohon maaf…</span>
+          <h1 class="access-title">Akses Undangan Dibatasi</h1>
+          <div class="orn" aria-hidden="true"><svg class="ic spin"><use href="#sf"/></svg></div>
+          <p class="access-message" id="accessMessage"></p>
+          <p class="access-note">
+            Silakan hubungi calon pengantin untuk mendapatkan tautan undangan pribadi Anda.
+          </p>
+          <a class="btn access-wa" id="accessWa" target="_blank" rel="noopener" hidden>Hubungi kami via WhatsApp</a>
+          <p class="access-footer">With love,<br><span id="accessNames"></span></p>
+        </div>
+      </section>`;
+
+    const intro = $("#intro");
+    const inner = intro ? $(".intro-inner", intro) : null;
+    if (inner) {
+      inner.innerHTML = card;
+      intro.classList.remove("open", "gone");
+      intro.style.display = "";
+      intro.setAttribute("aria-label", "Akses undangan dibatasi");
+    } else {
+      // Fallback if the opening screen is missing for some reason
+      document.body.innerHTML = `<div id="intro"><div class="intro-inner">${card}</div></div>`;
+    }
+    // Hide the invitation itself and its floating buttons
+    ["#main", "#music", "#toTop", "#cursor"].forEach((s) => {
+      const el = $(s);
+      if (el) el.style.display = "none";
+    });
+    document.body.classList.add("locked");
+    fillClusters();
+
+    const names = document.getElementById("accessNames");
+    const cap = (s) => s.charAt(0) + s.slice(1).toLowerCase(); // "PUTRI" -> "Putri"
+    if (names) names.textContent = `${cap(CONFIG.bride.short)} & ${cap(CONFIG.groom.short)}`;
     document.getElementById("accessMessage").textContent =
       message || "Tautan undangan ini tidak dapat diakses.";
     document.title = "Akses Undangan Dibatasi";
